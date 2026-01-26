@@ -16,7 +16,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh; /* Centrează vertical pe ecran */
+            min-height: 100vh;
             box-sizing: border-box;
         }
 
@@ -29,7 +29,7 @@
 
         p {
             color: #aaaaaa;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
             text-align: center;
         }
 
@@ -39,7 +39,7 @@
             max-width: 400px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 15px;
         }
 
         /* --- Butoane --- */
@@ -47,30 +47,35 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 25px 20px; 
+            padding: 20px 20px; 
             color: white; 
-            text-decoration: none; /* Scoate sublinierea link-ului */
+            text-decoration: none; 
             border-radius: 16px; 
-            font-size: 1.2rem; 
+            font-size: 1.1rem; 
             font-weight: bold;
             transition: transform 0.2s, box-shadow 0.2s;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
             text-align: center;
         }
 
-        /* Stil specific pentru E-Guvernare (Albastru) */
+        /* E-Guvernare (Albastru) */
         .btn-gov {
             background: linear-gradient(135deg, #1e88e5, #1565c0);
             border: 1px solid #42a5f5;
         }
 
-        /* Stil specific pentru SIA (Verde - stil Excel) */
+        /* SIA Excel (Verde) */
         .btn-sia {
             background: linear-gradient(135deg, #43a047, #2e7d32);
             border: 1px solid #66bb6a;
         }
 
-        /* Efecte la atingere/mouse */
+        /* SIA Big Data (Mov) */
+        .btn-bigdata {
+            background: linear-gradient(135deg, #8e24aa, #6a1b9a);
+            border: 1px solid #ab47bc;
+        }
+
         .nav-btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 6px 15px rgba(0,0,0,0.5);
@@ -80,13 +85,11 @@
             transform: scale(0.97);
         }
 
-        /* Iconițe (Emoji) */
         .icon {
             font-size: 1.5rem;
             margin-right: 15px;
         }
         
-        /* Footer mic */
         .footer {
             margin-top: 50px;
             font-size: 0.8rem;
@@ -105,7 +108,11 @@
         </a>
 
         <a href="sia.html" class="nav-btn btn-sia">
-            <span class="icon">📊</span> SIA (Excel & BI)
+            <span class="icon">📊</span> SIA - Excel & Power BI
+        </a>
+
+        <a href="bigdata.html" class="nav-btn btn-bigdata">
+            <span class="icon">💾</span> SIA - Big Data
         </a>
     </div>
 
