@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulator SIA - Excel & Power BI</title>
+    <style>
+        /* --- Setări Generale (Dark Mode) --- */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #121212; 
+            color: #e0e0e0; 
+            line-height: 1.5; 
+            margin: 0; 
+            padding: 15px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        h1 { 
+            text-align: center; 
+            color: #90caf9; 
+            font-size: 1.4rem; 
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        /* --- Container Întrebări --- */
+        .quiz-container { 
+            background: #1e1e1e; 
+            padding: 15px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4); 
+            border: 1px solid #333;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .question-block { 
+            margin-bottom: 30px; 
+            padding-bottom: 20px; 
+            border-bottom: 1px solid #333; 
+        }
+
+        .question-block:last-child {
+            border-bottom: none;
+        }
+
+        .question-text { 
+            font-weight: 600; 
+            margin-bottom: 15px; 
+            font-size: 1.1rem; 
+            color: #ffffff;
+            line-height: 1.4;
+        }
+
+        /* --- Opțiuni de Răspuns --- */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .options label { 
+            display: flex; 
+            align-items: flex-start;
+            padding: 12px 10px; 
+            border-radius: 8px; 
+            background-color: #2c2c2c; 
+            transition: background 0.2s, transform 0.1s; 
+            border: 1px solid #444;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .options label:active {
+            transform: scale(0.98);
+            background-color: #383838;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 5px; 
+            transform: scale(1.3); 
+            accent-color: #2196f3; 
+            flex-shrink: 0; 
+        }
+
+        /* --- Butonul de Verificare --- */
+        .btn { 
+            display: block; 
+            width: 100%; 
+            padding: 16px; 
+            background-color: #2196f3; 
+            color: white; 
+            text-align: center; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            -webkit-appearance: none;
+        }
+
+        .btn:active { 
+            background-color: #1976d2; 
+            transform: translateY(2px);
+        }
+
+        /* --- Rezultate --- */
+        .result-box { 
+            margin-top: 20px; 
+            padding: 20px; 
+            background-color: #263238; 
+            border: 1px solid #37474f; 
+            border-radius: 12px; 
+            display: none; 
+            text-align: center; 
+            font-size: 1.3em; 
+            font-weight: bold; 
+            color: #80cbc4;
+        }
+        
+        /* --- Validare --- */
+        .correct-answer { 
+            background-color: #1b5e20 !important; 
+            color: #fff; 
+            border-color: #4caf50 !important; 
+        }
+
+        .wrong-answer { 
+            background-color: #b71c1c !important; 
+            color: #fff; 
+            border-color: #ef5350 !important; 
+        }
+
+        .correct-answer input, .wrong-answer input {
+            accent-color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Sisteme Inteligente în Afaceri<br><span style="font-size: 0.8em; color: #bbb;">Excel Pivot & Power BI</span></h1>
+    
+    <div class="quiz-container" id="quiz">
+        </div>
+
+    <button class="btn" onclick="checkAnswers()">Verifică Răspunsurile</button>
+    <div class="result-box" id="result"></div>
+
+<script>
+    const questions = [
+        {
+            q: "1. În Microsoft Excel se pot pivota datele:",
+            options: [
+                "a. într-o foaie de calcul",
+                "b. într-un raport PivotTable",
+                "c. într-un tabel care conține și titlu și cap de tabel",
+                "d. în Charts"
+            ],
+            correct: 1
+        },
+        {
+            q: "2. În Microsoft Excel datele pot fi pivotate în:",
+            options: [
+                "a. PivotTable sau PivotChart",
+                "b. Charts sau PivotChart",
+                "c. Forecast Sheet sau PivotTable",
+                "d. PivotCharts sau Manage Data Model"
+            ],
+            correct: 0
+        },
+        {
+            q: "3. PivotTable nu permite:",
+            options: [
+                "a. compararea datelor",
+                "b. analiza datelor",
+                "c. filtrarea datelor",
+                "d. validarea datelor"
+            ],
+            correct: 3
+        },
+        {
+            q: "4. PivotTable poate fi amplasat:",
+            options: [
+                "a. într-un fișier de tip .PDF",
+                "b. numai într-o foaie de lucru nouă",
+                "c. în foaia de lucru existentă",
+                "d. numai într-un nou workbook"
+            ],
+            correct: 2
+        },
+        {
+            q: "5. PivotTable poate fi amplasat:",
+            options: [
+                "a. numai într-un nou registru de calcul",
+                "b. într-o foaie de lucru nouă",
+                "c. numai în foaia de lucru existentă",
+                "d. numai alături de PivotChart"
+            ],
+            correct: 1
+        },
+        {
+            q: "6. Datele analizate în PivotTable pot fi:",
+            options: [
+                "a. numai dintr-un tabel Excel",
+                "b. doar din surse externe",
+                "c. numai din baze de date",
+                "d. din Excel (tabel sau zonă)"
+            ],
+            correct: 3
+        },
+        {
+            q: "7. În PivotTable putem analiza date:",
+            options: [
+                "a. exclusiv din baze de date externe",
+                "b. din surse de date externe",
+                "c. exclusiv din tabele Excel",
+                "d. numai în format numeric"
+            ],
+            correct: 1
+        },
+        {
+            q: "8. În PivotTable se pot analiza date:",
+            options: [
+                "a. dintr-o singură tabelă",
+                "b. din cel puțin două tabele",
+                "c. din una sau mai multe tabele",
+                "d. din minim două foi de calcul"
+            ],
+            correct: 2
+        },
+        {
+            q: "9. Alegeți răspunsul corect:",
+            options: [
+                "a. raportul PivotTable are patru zone implicite",
+                "b. raportul PivotTable are două zone implicite",
+                "c. câmpurile se pot adăuga în PivotTable numai în zonele Rânduri (Rows) și Coloane (Columns)",
+                "d. în PivotTable nu se pot adăuga câmpuri în zona Valori (Values)"
+            ],
+            correct: 0
+        },
+        {
+            q: "10. Alegeți răspunsul corect referitor la PivotTable:",
+            options: [
+                "a. în zona Valori (Values) putem folosi numai câmpuri numerice",
+                "b. câmpurile pot fi glisate între diferite zone",
+                "c. în zona Coloane (Columns) trebuie adăugate mai multe câmpuri",
+                "d. în zona Rânduri (Rows) se afișează înregistrările din tabelul pivotat"
+            ],
+            correct: 1
+        },
+        {
+            q: "11. Antetul în raportul PivotTable se definește:",
+            options: [
+                "a. în zonele Rânduri (Rows) și Coloane (Columns)",
+                "b. numai în zona Coloane (Columns)",
+                "c. doar din unul sau mai multe câmpuri imbricate în zona Coloane (Columns)",
+                "d. dintr-un câmp în zona Rânduri (Rows) și mai multe câmpuri în zona Coloane (Columns)"
+            ],
+            correct: 0
+        },
+        {
+            q: "12. Filtrarea într-un raport PivotTable:",
+            options: [
+                "a. nu este posibilă, deoarece datele trebuie filtrate în sursa de date",
+                "b. este posibilă numai în zona Filtre (Filters)",
+                "c. se realizează doar la nivelul etichetelor de rânduri sau coloane",
+                "d. se poate realiza în zona Filtre (Filters), la nivelul etichetelor de rânduri sau coloane"
+            ],
+            correct: 3
+        },
+        {
+            q: "13. Câmpurile într-un PivotTable pot fi amplasate:",
+            options: [
+                "a. în zonele Filtre (Filters), Rânduri (Rows), Coloane (Columns)",
+                "b. în zonele Fill (Umplere), Coloane (Columns), Valori (Values)",
+                "c. în zonele Filtre (Filters), Rânduri (Rows), Coloane (Columns), Valori (Values)",
+                "d. în zonele Rânduri (Rows), Subtotal, Valori (Values)"
+            ],
+            correct: 2
+        },
+        {
+            q: "14. Filtrarea datelor într-un raport PivotTable nu se poate realiza:",
+            options: [
+                "a. prin unul sau mai multe slicere",
+                "b. prin zona Valori (Values)",
+                "c. prin câmpurile din zona Filtre (Filters)",
+                "d. prin etichetele de rând"
+            ],
+            correct: 1
+        },
+        {
+            q: "15. Alegeți răspunsul corect:",
+            options: [
+                "a. se pot importa mai multe tabele simultan într-un PivotTable",
+                "b. nu se pot importa tabele din surse de tip fluxuri de date",
+                "c. se pot importa doar tabele relaționate într-o bază de date",
+                "d. nu se pot importa tabele din surse de tip fișiere text"
+            ],
+            correct: 0
+        },
+        {
+            q: "16. Datele procesate în Power BI nu pot fi:",
+            options: [
+                "a. baze de date locale",
+                "b. baze de date în cloud",
+                "c. foi de calcul Excel",
+                "d. fișiere JPEG"
+            ],
+            correct: 3
+        },
+        {
+            q: "17. Alegeți elementele de bază Power BI:",
+            options: [
+                "a. Microsoft Power BI, aplicații mobile Power BI, serviciul Power BI",
+                "b. aplicații locale Power BI, serviciul Power BI, BI Desktop",
+                "c. Power BI Desktop, serviciul Power BI, aplicații mobile Power BI",
+                "d. Power BI Android, Power BI Windows, Power BI iOS"
+            ],
+            correct: 2
+        },
+        {
+            q: "18. Alegeți elementul component Power BI:",
+            options: [
+                "a. Report Server",
+                "b. Report Wizard",
+                "c. Report PivotTable",
+                "d. PivotChart"
+            ],
+            correct: 0
+        },
+        {
+            q: "19. Ce roluri pot avea utilizatorii în cadrul aplicației Power BI:",
+            options: [
+                "a. dezvoltatori și consumatori",
+                "b. administratori și utilizatori de afaceri",
+                "c. administrator și programatori",
+                "d. supervizor și tester"
+            ],
+            correct: 1
+        },
+        {
+            q: "20. Rapoartele publicate în Power BI Report Server nu se pot transmite:",
+            options: [
+                "a. prin email",
+                "b. pe un dispozitiv mobil",
+                "c. pe un site web",
+                "d. în format ACCDB"
+            ],
+            correct: 3
+        },
+        {
+            q: "21. Power BI Desktop conține următoarele tipuri de vizualizări:",
+            options: [
+                "a. Date, Model, Raport",
+                "b. Raport, View, Table",
+                "c. Database, Model, Raport",
+                "d. Model, Date, Power Query"
+            ],
+            correct: 0
+        },
+        {
+            q: "22. În Power BI Desktop gestionarea relațiilor dintre tabele se realizează în:",
+            options: [
+                "a. Power Query",
+                "b. Model",
+                "c. Raport",
+                "d. Date"
+            ],
+            correct: 1
+        },
+        {
+            q: "23. Surse de date comune pentru Power BI Desktop pot fi:",
+            options: [
+                "a. text și docx",
+                "b. web și Power Point",
+                "c. interogare necompletată și CSV",
+                "d. interogare necompletată și fișiere de tip GIF"
+            ],
+            correct: 2
+        },
+        {
+            q: "24. Power Query Editor din Power BI Desktop nu permite:",
+            options: [
+                "a. schimbarea tipului de date",
+                "b. eliminarea rândurilor",
+                "c. adăugarea de coloane",
+                "d. gestionarea rolurilor"
+            ],
+            correct: 3
+        },
+        {
+            q: "25. Rapoartele paginate se crează în:",
+            options: [
+                "a. Power BI Report Builder",
+                "b. Power BI Report Server",
+                "c. Power BI Desktop",
+                "d. Power BI Report Wizard"
+            ],
+            correct: 0
+        },
+        {
+            q: "26. Alegeți răspunsul corect:",
+            options: [
+                "a. nu se pot partaja rapoarte prin serviciul Power BI",
+                "b. Power BI Report Server este compatibil cu Power BI în cloud",
+                "c. transformarea datelor are loc în vizualizarea Raport din Power BI Desktop",
+                "d. fluxul de lucru în Power BI începe cu crearea rapoartelor"
+            ],
+            correct: 1
+        },
+        {
+            q: "27. Power BI Desktop se utilizează pentru:",
+            options: [
+                "a. crearea relațiilor dintre tabelele componente ale bazei de date",
+                "b. crearea rapoartelor paginate",
+                "c. crearea de grafice",
+                "d. partajarea rapoartelor"
+            ],
+            correct: 2
+        },
+        {
+            q: "28. Alegeți răspunsul corect:",
+            options: [
+                "a. Power Query Editor este integrat în BI service",
+                "b. Power Query Editor este integrat în BI Report Server",
+                "c. Power Query Editor este integrat în BI Report Wizard",
+                "d. Power Query Editor este integrat în BI Desktop"
+            ],
+            correct: 3
+        },
+        {
+            q: "29. Power Query Editor din Power BI Desktop permite:",
+            options: [
+                "a. schimbarea tipului de relație dintre tabele",
+                "b. eliminarea rândurilor",
+                "c. adăugarea de coloane la sursa externă de date",
+                "d. gestionarea rolurilor"
+            ],
+            correct: 1
+        },
+        {
+            q: "30. Alegeți răspunsul corect:",
+            options: [
+                "a. BI Desktop se poate conecta la date obținute din servicii online de tipul Google Analytics",
+                "b. BI Desktop se poate conecta la date obținute din servicii online de tipul Google Meet",
+                "c. BI Desktop se poate conecta la date obținute din servicii online de tipul Adobe Reader",
+                "d. BI Desktop se poate conecta la date obținute din servicii online de tipul Google Play"
+            ],
+            correct: 0
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz');
+    const resultBox = document.getElementById('result');
+
+    // Generează HTML-ul pentru întrebări
+    questions.forEach((q, index) => {
+        const questionBlock = document.createElement('div');
+        questionBlock.classList.add('question-block');
+        
+        let optionsHtml = '';
+        q.options.forEach((opt, i) => {
+            optionsHtml += `
+                <label id="q${index}_opt${i}_label">
+                    <input type="radio" name="q${index}" value="${i}"> 
+                    <span>${opt}</span>
+                </label>`;
+        });
+
+        questionBlock.innerHTML = `
+            <div class="question-text">${q.q}</div>
+            <div class="options">${optionsHtml}</div>
+        `;
+        quizContainer.appendChild(questionBlock);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const labels = document.querySelectorAll(`input[name="q${index}"]`);
+            
+            // Resetează culorile
+            labels.forEach(input => {
+                const label = document.getElementById(`q${index}_opt${input.value}_label`);
+                label.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            if (selected) {
+                const answer = parseInt(selected.value);
+                const selectedLabel = document.getElementById(`q${index}_opt${answer}_label`);
+                const correctLabel = document.getElementById(`q${index}_opt${q.correct}_label`);
+
+                if (answer === q.correct) {
+                    score++;
+                    selectedLabel.classList.add('correct-answer');
+                } else {
+                    selectedLabel.classList.add('wrong-answer');
+                    correctLabel.classList.add('correct-answer');
+                }
+            } else {
+                // Dacă nu s-a răspuns, arată doar răspunsul corect
+                const correctLabel = document.getElementById(`q${index}_opt${q.correct}_label`);
+                correctLabel.classList.add('correct-answer');
+            }
+        });
+
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `Rezultat: ${score} / ${questions.length}`;
+        
+        // Scroll la rezultat
+        resultBox.scrollIntoView({behavior: "smooth"});
+    }
+</script>
+</body>
+</html>
