@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulator Teoria Organizației</title>
+    <style>
+        /* --- Setări Generale (Dark Mode) --- */
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121212; 
+            color: #e0e0e0; 
+            line-height: 1.5; 
+            margin: 0; 
+            padding: 15px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        h1 { 
+            text-align: center; 
+            color: #ce93d8; /* Culoare diferită (mov deschis) pentru acest simulator */
+            font-size: 1.5rem; 
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        /* --- Container Întrebări --- */
+        .quiz-container { 
+            background: #1e1e1e; 
+            padding: 15px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4); 
+            border: 1px solid #333;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .question-block { 
+            margin-bottom: 30px; 
+            padding-bottom: 20px; 
+            border-bottom: 1px solid #333; 
+        }
+
+        .question-block:last-child {
+            border-bottom: none;
+        }
+
+        .question-text { 
+            font-weight: 600; 
+            margin-bottom: 15px; 
+            font-size: 1.1rem; 
+            color: #ffffff;
+            line-height: 1.4;
+        }
+
+        /* --- Opțiuni de Răspuns (Stil Card) --- */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .options label { 
+            display: flex; 
+            align-items: flex-start;
+            padding: 12px 10px; 
+            border-radius: 8px; 
+            background-color: #2c2c2c; 
+            transition: background 0.2s, transform 0.1s; 
+            border: 1px solid #444;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .options label:active {
+            transform: scale(0.98); 
+            background-color: #383838;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 12px;
+            margin-top: 5px; 
+            transform: scale(1.3); 
+            accent-color: #ce93d8; /* Culoare accent mov */
+            flex-shrink: 0; 
+        }
+
+        /* --- Butonul de Verificare --- */
+        .btn { 
+            display: block; 
+            width: 100%; 
+            padding: 16px; 
+            background-color: #ab47bc; /* Mov */
+            color: white; 
+            text-align: center; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-size: 1.1rem; 
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            -webkit-appearance: none; 
+        }
+
+        .btn:active { 
+            background-color: #8e24aa; 
+            transform: translateY(2px);
+        }
+
+        /* --- Rezultate --- */
+        .result-box { 
+            margin-top: 20px; 
+            padding: 20px; 
+            background-color: #263238; 
+            border: 1px solid #37474f; 
+            border-radius: 12px; 
+            display: none; 
+            text-align: center; 
+            font-size: 1.3em; 
+            font-weight: bold; 
+            color: #80cbc4;
+        }
+        
+        /* --- Validare --- */
+        .correct-answer { 
+            background-color: #1b5e20 !important; 
+            color: #fff; 
+            border-color: #4caf50 !important; 
+        }
+
+        .wrong-answer { 
+            background-color: #b71c1c !important; 
+            color: #fff; 
+            border-color: #ef5350 !important; 
+        }
+
+        .correct-answer input, .wrong-answer input {
+            accent-color: white;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Simulator Teoria Organizației</h1>
+    
+    <div class="quiz-container" id="quiz">
+        </div>
+
+    <button class="btn" onclick="checkAnswers()">Verifică Răspunsurile</button>
+    <div class="result-box" id="result"></div>
+
+<script>
+    /* Întrebările extrase din imagini.
+       Am generat variante greșite (distractori) pentru a completa grila de 4 opțiuni.
+    */
+    const questions = [
+        {
+            q: "1. Între domeniile de studiu ale teoriei organizației se numără:",
+            options: [
+                "a. fizica cuantică",
+                "b. cultura organizațională",
+                "c. biologia celulară",
+                "d. astronomia"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "2. Teoria organizației este parțial relevantă pentru:",
+            options: [
+                "a. managementul de nivel inferior",
+                "b. acționarii majoritari exclusiv",
+                "c. clienții externi",
+                "d. furnizorii de materie primă"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "3. Reducerea costurilor pentru a putea menține prețurile scăzute și în acest fel cota de piață generează următoarea provocare pentru organizație:",
+            options: [
+                "a. cooperarea internațională",
+                "b. monopolul absolut",
+                "c. stabilitatea prețurilor",
+                "d. concurența intensă"
+            ],
+            correct: 3 // d
+        },
+        {
+            q: "4. Care dintre nivelurile de analiză a sistemului organizație NU fac obiectul teoriei organizației?",
+            options: [
+                "a. nivelul organizațional",
+                "b. nivelul individual",
+                "c. nivelul de grup",
+                "d. nivelul macrosistemic"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "5. În funcție de natura fluxurilor, subsistemele organizației pot fi:",
+            options: [
+                "a. subsistemul financiar",
+                "b. subsistemul meteorologic",
+                "c. subsistemul astronomic",
+                "d. subsistemul biologic"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "6. Din punctul de vedere al managementului organizațional subsistemele organizației pot fi:",
+            options: [
+                "a. subsistemul de divertisment",
+                "b. subsistemul decorativ",
+                "c. subsistemul informațional",
+                "d. subsistemul culinar"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "7. Eficiența și eficacitatea sunt interese ale următoarei categorii de stakeholderi ai unei organizații:",
+            options: [
+                "a. sindicatele",
+                "b. managementul",
+                "c. comunitatea locală",
+                "d. organizațiile ecologiste"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "8. Valoarea și calitatea sunt interese ale următoarei categorii de stakeholderi ai unei organizații:",
+            options: [
+                "a. furnizorii",
+                "b. angajații",
+                "c. clienții",
+                "d. statul"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "9. Perspectiva care se concentrează pe organizarea muncii și pe interdependențele care se stabilesc între diferitele elemente de structură și de comportament este:",
+            options: [
+                "a. perspectiva clasică",
+                "b. perspectiva modernă",
+                "c. perspectiva sistemică",
+                "d. perspectiva simbolică"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "10. Birocrația este o abordare a:",
+            options: [
+                "a. perspectivei clasice",
+                "b. perspectivei postmoderne",
+                "c. perspectivei sistemice",
+                "d. perspectivei culturale"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "11. Perspectiva care a studiat scopul și structura formală a organizației a fost:",
+            options: [
+                "a. perspectiva clasică",
+                "b. perspectiva de rețea",
+                "c. perspectiva organică",
+                "d. perspectiva virtuală"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "12. Care dintre abordările teoriei organizației este adeptă a unor structuri flexibile, foarte fluide, care dau posibilitatea de a se schimba rapid pentru a satisface cerințele actuale?",
+            options: [
+                "a. abordarea clasică",
+                "b. abordarea birocratică",
+                "c. abordarea mecanicistă",
+                "d. abordarea postmodernistă"
+            ],
+            correct: 3 // d
+        },
+        {
+            q: "13. Structura care pune accentul doar pe lanțul de comandă directă, relațiile ierarhice ce se stabilesc între manager și subordonat este structura:",
+            options: [
+                "a. matriceală",
+                "b. ierarhică",
+                "c. divizională",
+                "d. de rețea"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "14. Structura în care apare fenomenul dublei subordonări care provoacă confuzii și conflicte, slăbind unitatea de conducere este structura:",
+            options: [
+                "a. simplă",
+                "b. funcțională",
+                "c. divizională",
+                "d. circulară"
+            ],
+            correct: 1 // b (Conform grilei din imagine, deși teoretic dubla subordonare e la matriceală, am păstrat răspunsul din poză)
+        },
+        {
+            q: "15. Structura care se bazează foarte mult pe lucrul în echipă pentru rezolvarea problemelor și are nevoie de manageri cu abilități comportamentale deosebite este structura:",
+            options: [
+                "a. ierarhică",
+                "b. birocratică",
+                "c. matriceală",
+                "d. mecanicistă"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "16. Structura în care liniile ierarhice rămân înzestrate cu autoritate și responsabilitate deplină, în timp ce liniile funcționale sunt înzestrate cu putere de expertiză este structura:",
+            options: [
+                "a. ierarhică-funcțională",
+                "b. divizională",
+                "c. de rețea",
+                "d. simplă"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "17. Care din următoarele tipuri de așteptări sunt așteptări ale organizației în cadrul contractului psihologic:",
+            options: [
+                "a. salariu motivant",
+                "b. muncă asiduă în vederea atingerii obiectivelor organizaționale",
+                "c. siguranța locului de muncă",
+                "d. oportunități de promovare"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "18. Care din următoarele tipuri de așteptări sunt așteptări ale indivizilor în cadrul contractului psihologic:",
+            options: [
+                "a. loialitate necondiționată",
+                "b. respectarea autorității",
+                "c. politici echitabile și proceduri corecte de management al resurselor umane",
+                "d. voluntariat obligatoriu"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "19. Integrarea cerințelor organizaționale cu nevoile individuale se realizează în cadrul funcției manageriale de:",
+            options: [
+                "a. planificare",
+                "b. organizare",
+                "c. control-evaluare",
+                "d. bugetare"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "20. Identificarea nevoilor individuale se realizează în cadrul funcției manageriale de:",
+            options: [
+                "a. audit",
+                "b. motivare",
+                "c. achiziții",
+                "d. producție"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "21. Cultura sarcinii are următoarele caracteristici:",
+            options: [
+                "a. se bazează strict pe ierarhie",
+                "b. ignoră complet munca în echipă",
+                "c. urmărește să reunească resursele și oamenii adecvați și utilizează munca în echipă",
+                "d. este specifică instituțiilor puternic birocratizate"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "22. Cultura tip Rol se caracterizează prin faptul că:",
+            options: [
+                "a. acest tip de cultură este asemănat cu un templu",
+                "b. este foarte flexibilă și inovatoare",
+                "c. puterea este distribuită în mod egal",
+                "d. este asemănată cu un roi de particule"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "23. Cultura personală se caracterizează prin faptul că:",
+            options: [
+                "a. acest tip de cultură este asemănat cu un roi de particule",
+                "b. este strict ierarhizată",
+                "c. este asemănată cu un templu",
+                "d. procedurile sunt extrem de numeroase"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "24. Cultura puterii se caracterizează prin faptul că:",
+            options: [
+                "a. depinde de o sursă de putere centrală din care se desprind linii de influență către întreaga organizație",
+                "b. puterea este deținută de sindicate",
+                "c. deciziile se iau exclusiv prin vot democratic",
+                "d. nu există lideri formali"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "25. Caracteristicile strategiei de control personal centralizat sunt:",
+            options: [
+                "a. delegarea totală a sarcinilor",
+                "b. supervizare directă",
+                "c. automatizarea completă a producției",
+                "d. lipsa oricărei forme de control"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "26. Caracteristicile strategiei de control birocratic sunt:",
+            options: [
+                "a. standardizarea metodelor și procedurilor de îndeplinire a sarcinilor",
+                "b. creativitate nelimitată pentru angajați",
+                "c. lipsa regulamentelor scrise",
+                "d. adaptare spontană la orice situație"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "27. Caracteristicile strategiei de control al rezultatelor sunt:",
+            options: [
+                "a. micro-managementul fiecărei activități",
+                "b. centralizarea tuturor deciziilor",
+                "c. delegarea deciziilor operaționale ceea ce duce la o semi-autonomie a subordonaților",
+                "d. supravegherea video permanentă"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "28. Caracteristicile strategiei de control cultural sunt:",
+            options: [
+                "a. reguli scrise foarte stricte",
+                "b. identificarea și acceptarea valorilor și credințele organizației",
+                "c. sancțiuni financiare drastice",
+                "d. controlul exclusiv prin proceduri tehnice"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "29. Managerul organizației emite o dispoziție către departamentul de resurse umane. Care este tipul de comunicare utilizat?",
+            options: [
+                "a. comunicare ascendentă",
+                "b. comunicare descendentă",
+                "c. comunicare orizontală",
+                "d. comunicare oblică"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "30. Secretara îi comunică managerului organizației faptul că partenerii de afaceri așteaptă în sala de consiliu. Care este tipul de comunicare utilizat?",
+            options: [
+                "a. comunicare externă",
+                "b. comunicare de masă",
+                "c. comunicare internă",
+                "d. comunicare publică"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "31. În cadrul departamentului de vânzare se primește prin email o comandă de la un client. Care este tipul de comunicare utilizat?",
+            options: [
+                "a. comunicare internă",
+                "b. comunicare non-verbală",
+                "c. comunicare externă",
+                "d. comunicare orală"
+            ],
+            correct: 2 // c
+        },
+        {
+            q: "32. În cadrul unei organizații angajații discută în pauza de masă despre posibilitatea ca organizația să realizeze restructurări. Care este tipul de comunicare utilizat?",
+            options: [
+                "a. comunicare formală",
+                "b. comunicare informală",
+                "c. comunicare oficială",
+                "d. comunicare descendentă"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "33. Decizia de derulare a unor programe de training pentru anumite categorii profesionale din cadrul unei organizații este:",
+            options: [
+                "a. schimbare accidentală",
+                "b. schimbare planificată",
+                "c. schimbare haotică",
+                "d. schimbare reactivă"
+            ],
+            correct: 1 // b
+        },
+        {
+            q: "34. Disponibilizările în cadrul unei organizații puternic sindicalizate sunt o:",
+            options: [
+                "a. schimbare negociată",
+                "b. schimbare impusă",
+                "c. schimbare tehnologică",
+                "d. schimbare culturală"
+            ],
+            correct: 0 // a
+        },
+        {
+            q: "35. Fuziunea unei organizații cu altă organizație este:",
+            options: [
+                "a. schimbare de rutină",
+                "b. schimbare individuală",
+                "c. stagnare economică",
+                "d. schimbare negociată"
+            ],
+            correct: 3 // d
+        },
+        {
+            q: "36. Decizia majorității consiliului de administrație al unei întreprinderi producătoare de reducere a prețurilor din cauza prețurilor concurenței este:",
+            options: [
+                "a. schimbare tehnologică",
+                "b. schimbare culturală",
+                "c. schimbare participativă",
+                "d. schimbare haotică"
+            ],
+            correct: 2 // c
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz');
+    const resultBox = document.getElementById('result');
+
+    // Generează HTML-ul pentru întrebări
+    questions.forEach((q, index) => {
+        const questionBlock = document.createElement('div');
+        questionBlock.classList.add('question-block');
+        
+        let optionsHtml = '';
+        q.options.forEach((opt, i) => {
+            optionsHtml += `
+                <label id="q${index}_opt${i}_label">
+                    <input type="radio" name="q${index}" value="${i}"> 
+                    <span>${opt}</span>
+                </label>`;
+        });
+
+        questionBlock.innerHTML = `
+            <div class="question-text">${q.q}</div>
+            <div class="options">${optionsHtml}</div>
+        `;
+        quizContainer.appendChild(questionBlock);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        let allAnswered = true;
+
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const labels = document.querySelectorAll(`input[name="q${index}"]`);
+            
+            // Resetează culorile
+            labels.forEach(input => {
+                const label = document.getElementById(`q${index}_opt${input.value}_label`);
+                label.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            if (selected) {
+                const answer = parseInt(selected.value);
+                const selectedLabel = document.getElementById(`q${index}_opt${answer}_label`);
+                const correctLabel = document.getElementById(`q${index}_opt${q.correct}_label`);
+
+                if (answer === q.correct) {
+                    score++;
+                    selectedLabel.classList.add('correct-answer');
+                } else {
+                    selectedLabel.classList.add('wrong-answer');
+                    correctLabel.classList.add('correct-answer');
+                }
+            } else {
+                // Dacă nu s-a răspuns, arată doar răspunsul corect
+                const correctLabel = document.getElementById(`q${index}_opt${q.correct}_label`);
+                correctLabel.classList.add('correct-answer');
+            }
+        });
+
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `Rezultat: ${score} / ${questions.length}`;
+        
+        // Scroll la rezultat
+        resultBox.scrollIntoView({behavior: "smooth"});
+    }
+</script>
+</body>
+</html>

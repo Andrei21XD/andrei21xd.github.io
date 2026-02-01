@@ -15,8 +15,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            min-height: 100vh;
+            min-height: 100vh; /* Asigură că fundalul acoperă tot ecranul */
             box-sizing: border-box;
         }
 
@@ -25,12 +24,14 @@
             color: #ffffff; 
             font-size: 1.8rem; 
             margin-bottom: 10px;
+            margin-top: 20px;
         }
 
-        p {
+        p.subtitle {
             color: #aaaaaa;
             margin-bottom: 30px;
             text-align: center;
+            font-size: 0.9rem;
         }
 
         /* --- Container Meniu --- */
@@ -40,40 +41,71 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        /* --- Titluri Secțiuni --- */
+        .section-header {
+            width: 100%;
+            border-bottom: 1px solid #333;
+            color: #90caf9;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 5px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .section-header.mpr {
+            color: #ce93d8; /* Culoare Mov deschis pentru MPR */
+            margin-top: 30px; /* Spațiu mai mare între secțiuni */
         }
 
         /* --- Butoane --- */
         .nav-btn { 
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 20px 20px; 
+            justify-content: flex-start; /* Aliniere stânga pentru iconițe */
+            padding: 18px 25px; 
             color: white; 
             text-decoration: none; 
             border-radius: 16px; 
-            font-size: 1.1rem; 
+            font-size: 1.05rem; 
             font-weight: bold;
             transition: transform 0.2s, box-shadow 0.2s;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            text-align: left;
+        }
+
+        .nav-btn span.text {
+            flex-grow: 1;
             text-align: center;
         }
 
-        /* E-Guvernare (Albastru) */
+        /* MAE - E-Guvernare (Albastru) */
         .btn-gov {
-            background: linear-gradient(135deg, #1e88e5, #1565c0);
-            border: 1px solid #42a5f5;
+            background: linear-gradient(135deg, #1565c0, #0d47a1);
+            border: 1px solid #1e88e5;
         }
 
-        /* SIA Excel (Verde) */
+        /* MAE - SIA Excel (Verde) */
         .btn-sia {
-            background: linear-gradient(135deg, #43a047, #2e7d32);
-            border: 1px solid #66bb6a;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            border: 1px solid #43a047;
         }
 
-        /* SIA Big Data (Mov) */
+        /* MAE - SIA Big Data (Indigo) */
         .btn-bigdata {
-            background: linear-gradient(135deg, #8e24aa, #6a1b9a);
-            border: 1px solid #ab47bc;
+            background: linear-gradient(135deg, #4527a0, #311b92);
+            border: 1px solid #5e35b1;
+        }
+
+        /* MPR - Teoria Organizației (Mov/Roz) */
+        .btn-teoria {
+            background: linear-gradient(135deg, #ad1457, #880e4f);
+            border: 1px solid #d81b60;
         }
 
         .nav-btn:hover {
@@ -88,32 +120,50 @@
         .icon {
             font-size: 1.5rem;
             margin-right: 15px;
+            width: 30px; /* Lățime fixă pentru aliniere */
+            text-align: center;
         }
         
         .footer {
-            margin-top: 50px;
+            margin-top: auto;
+            padding-bottom: 20px;
             font-size: 0.8rem;
             color: #555;
+            text-align: center;
         }
     </style>
 </head>
 <body>
 
     <h1>Simulator Examen</h1>
-    <p>Alege materia pentru testare:</p>
+    <p class="subtitle">Alege materia pentru testare</p>
     
     <div class="menu-container">
+        
+        <div class="section-header">MAE</div>
+
         <a href="eguvernare.html" class="nav-btn btn-gov">
-            <span class="icon">🏛️</span> E-Guvernare
+            <span class="icon">🏛️</span> 
+            <span class="text">E-Guvernare</span>
         </a>
 
         <a href="sia.html" class="nav-btn btn-sia">
-            <span class="icon">📊</span> SIA - Excel & Power BI
+            <span class="icon">📊</span> 
+            <span class="text">SIA - Excel & BI</span>
         </a>
 
         <a href="bigdata.html" class="nav-btn btn-bigdata">
-            <span class="icon">💾</span> SIA - Big Data
+            <span class="icon">💾</span> 
+            <span class="text">SIA - Big Data</span>
         </a>
+
+        <div class="section-header mpr">MPR</div>
+
+        <a href="teoria_organizatiei.html" class="nav-btn btn-teoria">
+            <span class="icon">🧠</span> 
+            <span class="text">Teoria Organizației</span>
+        </a>
+
     </div>
 
     <div class="footer">Succes la examen!</div>
