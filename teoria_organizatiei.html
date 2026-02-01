@@ -569,7 +569,7 @@
         // Verificăm dacă e răspuns multiplu
         const isMultiple = Array.isArray(q.correct);
         const inputType = isMultiple ? 'checkbox' : 'radio';
-        const hintText = isMultiple ? '<span class="multi-hint">(Răspuns multiplu - bifează toate variantele corecte)</span>' : '';
+        const hintText = isMultiple ? '<span class="multi-hint"></span>' : '';
 
         let optionsHtml = '';
         q.options.forEach((opt, i) => {
