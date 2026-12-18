@@ -123,6 +123,9 @@
   .stack { color: var(--muted); font-size: 15px; }
 
   .projects { margin-bottom: 72px; }
+  .demo { margin: 24px 0 0; max-width: 720px; }
+  .demo img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+  .demo figcaption { display: inline-block; margin-top: 10px; font-size: 15px; color: var(--muted); background: var(--paper); padding-right: 8px; }
 
   .tools { display: flex; flex-wrap: wrap; border-left: 1px solid var(--rule); border-top: 1px solid var(--rule); background: var(--paper); }
   .tools li {
@@ -187,6 +190,10 @@
         </tr>
       </tbody>
     </table>
+    <figure class="demo">
+      <img src="gridshot-demo.gif" alt="Gridshot demo: a normal screenshot cuts the grid off, Gridshot scrolls the grid and stitches it into one image" width="960" height="600" loading="lazy">
+      <figcaption>Gridshot scrolls the grid and stitches every row into one image.</figcaption>
+    </figure>
   </section>
 
   <section aria-labelledby="tools-title">
